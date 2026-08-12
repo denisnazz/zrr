@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор исследований</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a2e;
+            color: #e0e0e0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #16213e;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+        h1 {
+            text-align: center;
+            font-size: 28px;
+            color: #f0c27f;
+            margin-bottom: 25px;
+        }
+        h2 {
+            font-size: 18px;
+            color: #f0c27f;
+            margin: 20px 0 15px 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #2a3a5e;
+        }
+        .row {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px 20px;
+            margin-bottom: 10px;
+        }
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .field label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #8899bb;
+            text-transform: uppercase;
+        }
+        .field select,
+        .field input {
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #2a3a5e;
+            background: #0f1a30;
+            color: #e0e0e0;
+            font-size: 14px;
+            width: 100%;
+        }
+        .field select:focus,
+        .field input:focus {
+            outline: none;
+            border-color: #f0c27f;
+        }
+        .field input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        .field input[type="number"]::-webkit-outer-spin-button,
+        .field input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        .mode-btn {
+            padding: 10px 20px;
+            border: 2px solid #2a3a5e;
+            border-radius: 10px;
+            background: transparent;
+            color: #8899bb;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            flex: 1;
+            min-width: 150px;
+            transition: 0.3s;
+        }
+        .mode-btn:hover {
+            border-color: #f0c27f;
+            color: #e0e0e0;
+        }
+        .mode-btn.active {
+            border-color: #f0c27f;
+            background: #f0c27f20;
+            color: #f0c27f;
+        }
+
+        .mode-content {
+            display: none;
+            padding: 10px 0;
+        }
+        .mode-content.active {
+            display: block;
+        }
+
+        .queue-section.hidden {
+            display: none;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            border-bottom: 2px solid #2a3a5e;
+        }
+        .tab-btn {
+            padding: 10px 25px;
+            background: transparent;
+            border: none;
+            color: #8899bb;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px 8px 0 0;
+            transition: 0.3s;
+        }
+        .tab-btn:hover {
+            color: #e0e0e0;
+            background: #1a2a4a;
+        }
+        .tab-btn.active {
+            color: #f0c27f;
+            background: #1a2a4a;
+            border-bottom: 3px solid #f0c27f;
+        }
+        .tab-content {
+            display: none;
+            padding: 20px 0 10px 0;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        .time-input {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .time-input .field {
+            flex: 1;
+            min-width: 70px;
+        }
+        .time-input .field input {
+            text-align: center;
+            padding: 10px 5px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .time-input .sep {
+            color: #8899bb;
+            font-size: 22px;
+            padding-bottom: 5px;
+        }
+
+        .result-card {
+            background: #0f1a30;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #2a3a5e;
+            text-align: center;
+        }
+        .result-card .time {
+            font-size: 28px;
+            font-weight: 700;
+            color: #f0c27f;
+        }
+        .result-card .discount {
+            font-size: 18px;
+            font-weight: 600;
+            margin-top: 6px;
+            color: #6fcf97;
+        }
+        .result-card .speed {
+            font-size: 14px;
+            color: #8899bb;
+            margin-top: 4px;
+        }
+
+        .total-speed {
+            background: #0f1a30;
+            border-radius: 10px;
+            padding: 12px 18px;
+            margin: 10px 0;
+            border-left: 4px solid #f0c27f;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .total-speed .value {
+            font-weight: 700;
+            color: #f0c27f;
+        }
+
+        .warning-msg {
+            color: #f28b82;
+            font-size: 13px;
+            margin-top: 8px;
+            padding: 10px;
+            background: #2a1a1a;
+            border-radius: 8px;
+            border-left: 3px solid #f28b82;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #4a5a7a;
+        }
+        .hint {
+            font-size: 12px;
+            color: #4a5a7a;
+            margin-top: 4px;
+            text-align: center;
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                padding: 15px;
+            }
+            .row {
+                grid-template-columns: 1fr 1fr;
+            }
+            .time-input {
+                flex-wrap: wrap;
+            }
+            .time-input .field {
+                min-width: 60px;
+                flex: 0 1 auto;
+            }
+            .mode-btn {
+                min-width: 100px;
+                font-size: 12px;
+                padding: 8px 12px;
+            }
+        }
+        @media (max-width: 450px) {
+            .row {
+                grid-template-columns: 1fr;
+            }
+            .tabs {
+                flex-direction: column;
+                border-bottom: none;
+            }
+            .tab-btn {
+                border-radius: 6px;
+                text-align: center;
+            }
+            .tab-btn.active {
+                border-bottom: none;
+                border-left: 3px solid #f0c27f;
+            }
+            .mode-selector {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>⚗️ Калькулятор исследований</h1>
+
+    <!-- Выбор режима -->
+    <div class="mode-selector">
+        <button class="mode-btn active" data-mode="simple">⚡ Только общий %</button>
+        <button class="mode-btn" data-mode="base">📊 Базовый % + очереди</button>
+        <button class="mode-btn" data-mode="full">📋 Полный</button>
+    </div>
+
+    <!-- Режим: Только общий % -->
+    <div id="mode-simple" class="mode-content active">
+        <h2>Скорость исследований (общая)</h2>
+        <div class="row">
+            <div class="field">
+                <label>Центр исследований (%)</label>
+                <input type="number" id="simpleSpeed" value="152.75" step="0.01" min="0">
+            </div>
+        </div>
+        <div class="warning-msg">% с учетом всех бонусов и титулов</div>
+    </div>
+
+    <!-- Режим: Базовый % + очереди -->
+    <div id="mode-base" class="mode-content">
+        <h2>Скорость исследования технологий (упрощенно)</h2>
+        <div class="row">
+            <div class="field">
+                <label>% без учёта бонуса очередей</label>
+                <input type="number" id="baseSpeed" value="152.75" step="0.01" min="0">
+            </div>
+        </div>
+    </div>
+
+    <!-- Режим: Полный -->
+    <div id="mode-full" class="mode-content">
+        <h2>Скорость исследования технологий (подробно)</h2>
+        <div class="row">
+            <div class="field">
+                <label>Усиление I</label>
+                <select id="tech1">
+                    <option value="0">0%</option>
+                    <option value="2.1">2.1%</option>
+                    <option value="4.6">4.6%</option>
+                    <option value="6.85">6.85%</option>
+                    <option value="9">9%</option>
+                    <option value="11">11%</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Усиление II</label>
+                <select id="tech2">
+                    <option value="0">0%</option>
+                    <option value="2.1">2.1%</option>
+                    <option value="4.6">4.6%</option>
+                    <option value="6.85">6.85%</option>
+                    <option value="9">9%</option>
+                    <option value="10.5">10.5%</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Усиление III</label>
+                <select id="tech3">
+                    <option value="0">0%</option>
+                    <option value="2">2%</option>
+                    <option value="4">4%</option>
+                    <option value="6">6%</option>
+                    <option value="8">8%</option>
+                    <option value="9.5">9.5%</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Усиление IV</label>
+                <select id="tech4">
+                    <option value="0">0%</option>
+                    <option value="4.2">4.2%</option>
+                    <option value="8.4">8.4%</option>
+                    <option value="12.6">12.6%</option>
+                    <option value="16.8">16.8%</option>
+                    <option value="21">21%</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>VIP</label>
+                <select id="vip">
+                    <option value="0">0%</option>
+                    <option value="5">5%</option>
+                    <option value="10">10%</option>
+                    <option value="15">15%</option>
+                    <option value="20">20%</option>
+                    <option value="25">25%</option>
+                    <option value="30">30%</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Альянс, ск. исследований (%)</label>
+                <input type="number" id="ally1" value="0" step="0.01">
+            </div>
+            <div class="field">
+                <label>Альянс, ск. исследований 2 (%)</label>
+                <input type="number" id="ally2" value="0" step="0.01">
+            </div>
+            <div class="field">
+                <label>Город</label>
+                <select id="city">
+                    <option value="0">0%</option>
+                    <option value="20">20%</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Титул</label>
+                <select id="title">
+                    <option value="0">0%</option>
+                    <option value="50">50%</option>
+                    <option value="60">60%</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Военная зона (%)</label>
+                <input type="number" id="military" value="0" step="0.01">
+            </div>
+            <div class="field">
+                <label>Доп. бонус (%)</label>
+                <input type="number" id="extraBonus" value="0" step="0.01">
+            </div>
+        </div>
+        <div class="total-speed">
+            <span>Сумма:</span>
+            <span class="value" id="commonTotalDisplay">0%</span>
+        </div>
+    </div>
+
+    <!-- Очереди -->
+    <div class="queue-section" id="queueSection">
+        <h2>Бонусы очередей</h2>
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="tab1">Очередь 1</button>
+            <button class="tab-btn" data-tab="tab2">Очередь 2</button>
+        </div>
+
+        <div id="tab1" class="tab-content active">
+            <div class="row">
+                <div class="field">
+                    <label>Бонус здания (%)</label>
+                    <input type="number" id="build1" value="0" step="0.01">
+                </div>
+            </div>
+            <div class="row">
+                <div class="field">
+                    <label>Выживший #1</label>
+                    <select id="surv1_1">
+                        <option value="0">0%</option>
+                        <option value="3">3%</option>
+                        <option value="6">6%</option>
+                        <option value="12.5">12.5%</option>
+                        <option value="15">15%</option>
+                        <option value="24">24%</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Выживший #2</label>
+                    <select id="surv1_2">
+                        <option value="0">0%</option>
+                        <option value="3">3%</option>
+                        <option value="6">6%</option>
+                        <option value="12.5">12.5%</option>
+                        <option value="15">15%</option>
+                        <option value="24">24%</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Выживший #3</label>
+                    <select id="surv1_3">
+                        <option value="0">0%</option>
+                        <option value="3">3%</option>
+                        <option value="6">6%</option>
+                        <option value="12.5">12.5%</option>
+                        <option value="15">15%</option>
+                        <option value="24">24%</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Выживший #4</label>
+                    <select id="surv1_4">
+                        <option value="0">0%</option>
+                        <option value="3">3%</option>
+                        <option value="6">6%</option>
+                        <option value="12.5">12.5%</option>
+                        <option value="15">15%</option>
+                        <option value="24">24%</option>
+                    </select>
+                </div>
+            </div>
+            <div class="total-speed">
+                <span>Сумма очереди 1:</span>
+                <span class="value" id="queue1TotalDisplay">0%</span>
+            </div>
+        </div>
+
+        <div id="tab2" class="tab-content">
+            <div class="row">
+                <div class="field">
+                    <label>Бонус здания (%)</label>
+                    <input type="number" id="build2" value="0" step="0.01">
+                </div>
+            </div>
+            <div class="row">
+                <div class="field">
+                    <label>Выживший #1</label>
+                    <select id="surv2_1">
+                        <option value="0">0%</option>
+                        <option value="3">3%</option>
+                        <option value="6">6%</option>
+                        <option value="12.5">12.5%</option>
+                        <option value="15">15%</option>
+                        <option value="24">24%</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Выживший #2</label>
+                    <select id="surv2_2">
+                        <option value="0">0%</option>
+                        <option value="3">3%</option>
+                        <option value="6">6%</option>
+                        <option value="12.5">12.5%</option>
+                        <option value="15">15%</option>
+                        <option value="24">24%</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Выживший #3</label>
+                    <select id="surv2_3">
+                        <option value="0">0%</option>
+                        <option value="3">3%</option>
+                        <option value="6">6%</option>
+                        <option value="12.5">12.5%</option>
+                        <option value="15">15%</option>
+                        <option value="24">24%</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Выживший #4</label>
+                    <select id="surv2_4">
+                        <option value="0">0%</option>
+                        <option value="3">3%</option>
+                        <option value="6">6%</option>
+                        <option value="12.5">12.5%</option>
+                        <option value="15">15%</option>
+                        <option value="24">24%</option>
+                    </select>
+                </div>
+            </div>
+            <div class="total-speed">
+                <span>Сумма очереди 2:</span>
+                <span class="value" id="queue2TotalDisplay">0%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Время -->
+    <h2>⏱️ Исходное время</h2>
+    <div class="time-input">
+        <div class="field">
+            <label>Дни</label>
+            <input type="text" id="days" maxlength="4" value="0">
+        </div>
+        <span class="sep">:</span>
+        <div class="field">
+            <label>Часы</label>
+            <input type="text" id="hours" maxlength="2" value="0">
+        </div>
+        <span class="sep">:</span>
+        <div class="field">
+            <label>Минуты</label>
+            <input type="text" id="minutes" maxlength="2" value="0">
+        </div>
+        <span class="sep">:</span>
+        <div class="field">
+            <label>Секунды</label>
+            <input type="text" id="seconds" maxlength="2" value="0">
+        </div>
+    </div>
+    <div class="hint">💡 Вводите подряд — после двух цифр перекидывает на следующее поле</div>
+
+    <!-- Результаты -->
+    <div style="margin-top:25px;">
+        <!-- Две карточки -->
+        <div id="resultsDouble" style="display:grid; grid-template-columns:1fr 1fr; gap:25px;">
+            <div class="result-card">
+                <h3>Очередь 1</h3>
+                <div class="time" id="result1">—</div>
+                <div class="discount" id="discount1">—</div>
+                <div class="speed" id="speed1">—</div>
+            </div>
+            <div class="result-card">
+                <h3>Очередь 2</h3>
+                <div class="time" id="result2">—</div>
+                <div class="discount" id="discount2">—</div>
+                <div class="speed" id="speed2">—</div>
+            </div>
+        </div>
+        <!-- Одна карточка (на всю ширину) -->
+        <div id="resultsSingle" style="display:none;">
+            <div class="result-card">
+                <h3>Результат</h3>
+                <div class="time" id="resultSingle">—</div>
+                <div class="discount" id="discountSingle">—</div>
+                <div class="speed" id="speedSingle">—</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">💾 Все настройки сохраняются в браузере</div>
+</div>
+
+<script>
+    (function() {
+        const STORAGE_KEY = 'research_calc_data';
+
+        function saveData() {
+            const data = {};
+            document.querySelectorAll('select, input').forEach(el => {
+                if (el.id) data[el.id] = el.value;
+            });
+            const activeTab = document.querySelector('.tab-btn.active');
+            if (activeTab) data.activeTab = activeTab.dataset.tab;
+            const activeMode = document.querySelector('.mode-btn.active');
+            if (activeMode) data.activeMode = activeMode.dataset.mode;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function loadData() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            try {
+                const data = JSON.parse(raw);
+                for (const [id, value] of Object.entries(data)) {
+                    const el = document.getElementById(id);
+                    if (el) el.value = value;
+                }
+                if (data.activeTab) {
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === data.activeTab));
+                    document.querySelectorAll('.tab-content').forEach(t => t.classList.toggle('active', t.id === data.activeTab));
+                }
+                if (data.activeMode) {
+                    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === data.activeMode));
+                    document.querySelectorAll('.mode-content').forEach(m => m.classList.toggle('active', m.id === 'mode-' + data.activeMode));
+                }
+            } catch (e) {}
+        }
+
+        document.addEventListener('change', saveData);
+        document.addEventListener('input', saveData);
+
+        // Переключение режимов
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                document.querySelectorAll('.mode-content').forEach(m => m.classList.remove('active'));
+                document.getElementById('mode-' + this.dataset.mode).classList.add('active');
+
+                const qs = document.getElementById('queueSection');
+                if (this.dataset.mode === 'simple') qs.classList.add('hidden');
+                else qs.classList.remove('hidden');
+
+                saveData();
+                calculate();
+            });
+        });
+
+        // Переключение вкладок очередей
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+                document.getElementById(this.dataset.tab).classList.add('active');
+                saveData();
+                calculate();
+            });
+        });
+
+        // Автопереключение полей времени
+        ['days', 'hours', 'minutes', 'seconds'].forEach((id, i, arr) => {
+            const input = document.getElementById(id);
+            input.addEventListener('input', function() {
+                this.value = this.value.replace(/\D/g, '');
+                if (this.value.length >= 2 && i < arr.length - 1) {
+                    document.getElementById(arr[i + 1]).focus();
+                }
+            });
+            input.addEventListener('focus', function() { this.select(); });
+        });
+
+        function getVal(id) { return parseFloat(document.getElementById(id).value) || 0; }
+        function getSelectVal(id) { return parseFloat(document.getElementById(id).value) || 0; }
+        function getTimeVal(id) { return parseInt(document.getElementById(id).value) || 0; }
+
+        function secondsToStr(s) {
+            if (s < 0) s = 0;
+            const d = Math.floor(s / 86400);
+            const h = Math.floor((s % 86400) / 3600);
+            const m = Math.floor((s % 3600) / 60);
+            const sec = Math.floor(s % 60);
+            return `${d}д ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+        }
+
+        function fmt(v) { return v.toFixed(2) + '%'; }
+
+        function getMode() {
+            const b = document.querySelector('.mode-btn.active');
+            return b ? b.dataset.mode : 'simple';
+        }
+
+        function calculate() {
+            const mode = getMode();
+            let base = 0;
+
+            if (mode === 'full') {
+                base = getSelectVal('tech1') + getSelectVal('tech2') + getSelectVal('tech3') + getSelectVal('tech4') +
+                       getSelectVal('vip') + getVal('ally1') + getVal('ally2') + getSelectVal('city') +
+                       getSelectVal('title') + getVal('military') + getVal('extraBonus');
+                document.getElementById('commonTotalDisplay').textContent = fmt(base);
+            } else if (mode === 'base') {
+                base = getVal('baseSpeed');
+            } else {
+                base = getVal('simpleSpeed');
+            }
+
+            const q1 = getVal('build1') + getSelectVal('surv1_1') + getSelectVal('surv1_2') + getSelectVal('surv1_3') + getSelectVal('surv1_4');
+            const q2 = getVal('build2') + getSelectVal('surv2_1') + getSelectVal('surv2_2') + getSelectVal('surv2_3') + getSelectVal('surv2_4');
+            document.getElementById('queue1TotalDisplay').textContent = fmt(q1);
+            document.getElementById('queue2TotalDisplay').textContent = fmt(q2);
+
+            const isSimple = mode === 'simple';
+            const speed1 = isSimple ? base : base + q1;
+            const speed2 = isSimple ? base : base + q2;
+
+            const sec = getTimeVal('days') * 86400 + getTimeVal('hours') * 3600 + getTimeVal('minutes') * 60 + getTimeVal('seconds');
+
+            if (sec <= 0) {
+                ['result1', 'result2', 'resultSingle'].forEach(id => document.getElementById(id).textContent = '⏳');
+                ['discount1', 'discount2', 'discountSingle'].forEach(id => document.getElementById(id).textContent = 'Введите время');
+                ['speed1', 'speed2', 'speedSingle'].forEach(id => document.getElementById(id).textContent = '');
+                return;
+            }
+
+            const f1 = sec / ((100 + speed1) / 100);
+            const f2 = sec / ((100 + speed2) / 100);
+            const d1 = ((sec - f1) / sec) * 100;
+            const d2 = ((sec - f2) / sec) * 100;
+
+            // Показываем нужный блок
+            document.getElementById('resultsDouble').style.display = isSimple ? 'none' : 'grid';
+            document.getElementById('resultsSingle').style.display = isSimple ? 'block' : 'none';
+
+            if (isSimple) {
+                document.getElementById('resultSingle').textContent = secondsToStr(f1);
+                document.getElementById('discountSingle').textContent = '↓ ' + fmt(d1);
+                document.getElementById('speedSingle').textContent = 'Σ ' + speed1.toFixed(2) + '%';
+            } else {
+                document.getElementById('result1').textContent = secondsToStr(f1);
+                document.getElementById('result2').textContent = secondsToStr(f2);
+                document.getElementById('discount1').textContent = '⬇️ ' + fmt(d1);
+                document.getElementById('discount2').textContent = '⬇️ ' + fmt(d2);
+                document.getElementById('speed1').textContent = '⚡ ' + speed1.toFixed(2) + '%';
+                document.getElementById('speed2').textContent = '⚡ ' + speed2.toFixed(2) + '%';
+            }
+        }
+
+        loadData();
+
+        // Скрыть очереди если activeMode === simple
+        const am = document.querySelector('.mode-btn.active');
+        if (am && am.dataset.mode === 'simple') {
+            document.getElementById('queueSection').classList.add('hidden');
+        }
+
+        document.querySelectorAll('select, input').forEach(el => {
+            el.addEventListener('change', calculate);
+            el.addEventListener('input', calculate);
+        });
+        setTimeout(calculate, 50);
+    })();
+</script>
+</body>
+</html>
