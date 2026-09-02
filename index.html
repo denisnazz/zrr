@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
     <title>Z-Route Redemption: расчет</title>
     <style>
         * {
@@ -14,65 +14,77 @@
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: #1a1a2e;
             color: #e0e0e0;
-            padding: 20px;
+            padding: 10px;
+            min-height: 100vh;
         }
         .container {
             max-width: 1100px;
             margin: 0 auto;
             background: #16213e;
             border-radius: 16px;
-            padding: 30px;
+            padding: 20px 15px;
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
         }
         h1 {
             text-align: center;
-            font-size: 28px;
+            font-size: 24px;
             color: #f0c27f;
-            margin-bottom: 25px;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
         }
         h2 {
-            font-size: 18px;
+            font-size: 16px;
             color: #f0c27f;
-            margin: 20px 0 15px 0;
-            padding-bottom: 8px;
+            margin: 18px 0 12px 0;
+            padding-bottom: 6px;
             border-bottom: 2px solid #2a3a5e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
         h3 {
-            font-size: 15px;
+            font-size: 14px;
             color: #b0c0dd;
-            margin: 12px 0 8px 0;
+            margin: 10px 0 6px 0;
         }
         .row {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 12px 20px;
-            margin-bottom: 10px;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 10px 15px;
+            margin-bottom: 8px;
         }
         .field {
             display: flex;
             flex-direction: column;
-            gap: 3px;
+            gap: 2px;
+            position: relative;
         }
         .field label {
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 600;
             color: #8899bb;
             text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
         }
         .field select,
         .field input {
-            padding: 8px 10px;
+            padding: 7px 10px;
             border-radius: 8px;
             border: 1px solid #2a3a5e;
             background: #0f1a30;
             color: #e0e0e0;
             font-size: 14px;
             width: 100%;
+            transition: 0.2s;
         }
         .field select:focus,
         .field input:focus {
             outline: none;
             border-color: #f0c27f;
+            box-shadow: 0 0 0 2px rgba(240, 194, 127, 0.2);
         }
         .field input[type="number"] {
             -moz-appearance: textfield;
@@ -81,36 +93,94 @@
         .field input[type="number"]::-webkit-inner-spin-button {
             -webkit-appearance: none;
         }
-        .field .toggle-wrap {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .toggle-wrap input[type="checkbox"] {
-            width: 20px;
-            height: 20px;
-            accent-color: #f0c27f;
-            cursor: pointer;
-        }
-        .toggle-label {
+        .field input::placeholder {
+            color: #4a5a7a;
+            opacity: 0.5;
             font-size: 12px;
-            color: #8899bb;
-            cursor: pointer;
-            user-select: none;
-        }
-        .toggle-label:hover {
-            color: #b0c0dd;
         }
 
+        /* ---- Подсветка пустых полей ---- */
+        .field input.error {
+            border-color: #ff4444;
+            background: #2a0a0a;
+            box-shadow: 0 0 0 2px rgba(255, 68, 68, 0.2);
+        }
+        .field .error-message {
+            display: none;
+            font-size: 10px;
+            color: #ff4444;
+            margin-top: 2px;
+        }
+        .field .error-message.visible {
+            display: block;
+        }
+
+        /* ---- Toggle блоки (отключаемые параметры) ---- */
+        .toggle-block {
+            background: #0f1a30;
+            border-radius: 10px;
+            padding: 12px 14px 14px 14px;
+            border: 1px solid #2a3a5e;
+            transition: 0.3s;
+            position: relative;
+            margin-bottom: 6px;
+        }
+        .toggle-block.disabled {
+            opacity: 0.5;
+            filter: grayscale(0.6);
+            border-color: #1a2a3e;
+        }
+        .toggle-block .block-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .toggle-block .block-header .block-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #b0c0dd;
+            cursor: pointer;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .toggle-block .block-header .block-label:hover {
+            color: #d0dff0;
+        }
+        .toggle-block .block-toggle {
+            width: 22px;
+            height: 22px;
+            accent-color: #4caf50;
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-left: 5px;
+        }
+        .toggle-block .block-toggle:checked {
+            accent-color: #4caf50;
+        }
+        .toggle-block .block-body {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .toggle-block .block-body .row {
+            margin-bottom: 0;
+        }
+
+        /* ---- Вкладки ---- */
         .tabs {
             display: flex;
-            gap: 5px;
+            gap: 4px;
             border-bottom: 2px solid #2a3a5e;
-            margin-bottom: 15px;
-            flex-wrap: wrap;
+            margin-bottom: 18px;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
         }
         .tab-btn {
-            padding: 10px 25px;
+            padding: 10px 18px;
             background: transparent;
             border: none;
             color: #8899bb;
@@ -119,6 +189,8 @@
             cursor: pointer;
             border-radius: 8px 8px 0 0;
             transition: 0.3s;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
         .tab-btn:hover {
             color: #e0e0e0;
@@ -131,19 +203,21 @@
         }
         .tab-content {
             display: none;
-            padding: 10px 0 10px 0;
+            padding: 8px 0 5px 0;
         }
         .tab-content.active {
             display: block;
         }
 
+        /* ---- Очереди ---- */
         .queue-tabs {
             display: flex;
             gap: 5px;
-            margin: 10px 0 15px 0;
+            margin: 8px 0 12px 0;
+            flex-wrap: wrap;
         }
         .queue-tab-btn {
-            padding: 8px 20px;
+            padding: 6px 16px;
             background: transparent;
             border: 1px solid #2a3a5e;
             color: #8899bb;
@@ -164,57 +238,68 @@
         }
         .queue-content {
             display: none;
-            padding: 10px 0;
+            padding: 6px 0;
         }
         .queue-content.active {
             display: block;
         }
 
+        /* ---- Время ---- */
         .time-input {
             display: flex;
             gap: 6px;
             align-items: center;
+            flex-wrap: wrap;
+            width: 100%;
         }
         .time-input .field {
-            flex: 1;
-            min-width: 70px;
+            flex: 1 1 60px;
+            min-width: 55px;
+            max-width: 100%;
         }
         .time-input .field input {
             text-align: center;
-            padding: 10px 5px;
-            font-size: 18px;
+            padding: 8px 4px;
+            font-size: 16px;
             font-weight: 600;
+            width: 100%;
         }
         .time-input .sep {
             color: #8899bb;
-            font-size: 22px;
-            padding-bottom: 5px;
+            font-size: 20px;
+            padding-bottom: 4px;
+            font-weight: 300;
+            flex-shrink: 0;
+        }
+        .time-input .sep-sm {
+            font-size: 14px;
         }
 
+        /* ---- Результаты ---- */
         .result-card {
             background: #0f1a30;
             border-radius: 12px;
-            padding: 20px;
+            padding: 16px;
             border: 1px solid #2a3a5e;
             text-align: center;
         }
         .result-card .time {
-            font-size: 28px;
+            font-size: 26px;
             font-weight: 700;
             color: #f0c27f;
         }
         .result-card .discount {
-            font-size: 18px;
+            font-size: 16px;
             font-weight: 600;
-            margin-top: 6px;
+            margin-top: 4px;
             color: #6fcf97;
         }
         .result-card .finish-date {
-            margin-top: 12px;
-            font-size: 16px;
+            margin-top: 10px;
+            font-size: 14px;
             color: #a0b0d0;
             border-top: 1px solid #2a3a5e;
-            padding-top: 10px;
+            padding-top: 8px;
         }
         .result-card .finish-date strong {
             color: #f0c27f;
@@ -223,91 +308,172 @@
         .total-speed {
             background: #0f1a30;
             border-radius: 10px;
-            padding: 12px 18px;
-            margin: 10px 0;
+            padding: 10px 16px;
+            margin: 8px 0 12px 0;
             border-left: 4px solid #f0c27f;
             display: flex;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 6px;
         }
         .total-speed .value {
             font-weight: 700;
             color: #f0c27f;
         }
 
-        .inline-hint {
-            font-size: 11px;
-            color: #6a7a9a;
-            margin-top: 2px;
-        }
-        .help-row {
-            display: flex;
-            gap: 15px;
-            flex-wrap: wrap;
-            align-items: flex-end;
-        }
-        .help-row .field {
-            flex: 1;
-            min-width: 120px;
-        }
         .queue-summary {
             background: #0f1a30;
             border-radius: 8px;
-            padding: 8px 15px;
-            margin: 5px 0 10px 0;
+            padding: 6px 14px;
+            margin: 6px 0 10px 0;
             border-left: 3px solid #6fcf97;
             display: flex;
             justify-content: space-between;
             flex-wrap: wrap;
         }
+
         .results-grid {
             display: grid;
-            gap: 25px;
-            margin-top: 25px;
+            gap: 18px;
+            margin-top: 18px;
         }
         .results-grid.two-cols {
             grid-template-columns: 1fr 1fr;
         }
         .results-grid.one-col {
             grid-template-columns: 1fr;
-            max-width: 500px;
+            max-width: 400px;
             margin-left: auto;
             margin-right: auto;
         }
+
+        /* ---- Подсказки ---- */
+        .hint-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #2a3a5e;
+            color: #8899bb;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+        .hint-icon:hover {
+            background: #3a4a6e;
+            color: #e0e0e0;
+        }
+        .hint-text {
+            display: none;
+            font-size: 11px;
+            color: #6a7a9a;
+            background: #0a1220;
+            padding: 6px 10px;
+            border-radius: 6px;
+            margin-top: 3px;
+            border-left: 2px solid #f0c27f;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            z-index: 10;
+            width: 260px;
+            max-width: 90vw;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+        .hint-text.visible {
+            display: block;
+        }
+
+        /* ---- Ускорения (аккордеон) ---- */
+        .accordion {
+            margin: 12px 0 8px 0;
+        }
+        .accordion-header {
+            background: #0f1a30;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid #2a3a5e;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            transition: 0.3s;
+        }
+        .accordion-header:hover {
+            border-color: #4a5a7a;
+        }
+        .accordion-header.inactive {
+            opacity: 0.4;
+            filter: grayscale(0.7);
+        }
+        .accordion-header .arrow {
+            transition: transform 0.3s;
+            font-size: 14px;
+            color: #8899bb;
+        }
+        .accordion-header .arrow.open {
+            transform: rotate(90deg);
+        }
+        .accordion-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s ease, padding 0.3s ease;
+            padding: 0 4px;
+        }
+        .accordion-body.open {
+            max-height: 500px;
+            padding: 12px 4px 6px 4px;
+        }
+
+        /* ---- Общее ---- */
         .footer {
             text-align: center;
-            margin-top: 20px;
-            font-size: 12px;
+            margin-top: 18px;
+            font-size: 11px;
             color: #4a5a7a;
         }
         .hint {
-            font-size: 12px;
+            font-size: 11px;
             color: #4a5a7a;
             margin-top: 4px;
             text-align: center;
         }
 
         @media (max-width: 700px) {
-            .container { padding: 15px; }
-            .row { grid-template-columns: 1fr 1fr; }
-            .time-input { flex-wrap: wrap; }
-            .time-input .field { min-width: 60px; flex: 0 1 auto; }
-            .help-row { flex-direction: column; }
+            .container { padding: 12px 10px; }
+            .row { grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+            .time-input .field { flex: 1 1 50px; min-width: 44px; }
+            .time-input .field input { font-size: 14px; padding: 6px 2px; }
             .results-grid.two-cols { grid-template-columns: 1fr; }
+            .results-grid.one-col { max-width: 100%; }
+            .toggle-block { padding: 10px 12px; }
+            .tab-btn { padding: 8px 12px; font-size: 13px; }
+            h1 { font-size: 20px; }
+            .hint-text { width: 200px; }
         }
         @media (max-width: 450px) {
             .row { grid-template-columns: 1fr; }
-            .tabs { flex-direction: column; border-bottom: none; }
-            .tab-btn { border-radius: 6px; text-align: center; }
-            .tab-btn.active { border-bottom: none; border-left: 3px solid #f0c27f; }
-            .queue-tabs { flex-direction: column; }
+            .tabs { flex-wrap: nowrap; }
+            .tab-btn { flex: 1; text-align: center; padding: 8px 6px; font-size: 12px; }
+            .time-input { gap: 4px; }
+            .time-input .field { flex: 1 1 40px; min-width: 36px; }
+            .time-input .field input { font-size: 13px; padding: 5px 2px; }
+            .time-input .sep { font-size: 16px; }
+            .queue-tabs { flex-wrap: nowrap; }
+            .queue-tab-btn { flex: 1; text-align: center; padding: 6px 8px; font-size: 12px; }
+            .hint-text { width: 160px; font-size: 10px; }
         }
     </style>
 </head>
 <body>
 <div class="container">
-    <h1>Z-Route Redemption: расчет</h1>
+    <h1>Z-Route Redemption</h1>
 
     <!-- Вкладки -->
     <div class="tabs">
@@ -315,50 +481,71 @@
         <button class="tab-btn" data-tab="tabResearch">Исследования</button>
     </div>
 
-    <!-- Вкладка Строительство -->
+    <!-- ===== Вкладка Строительство ===== -->
     <div id="tabBuild" class="tab-content active">
         <h2>Скорость строительства</h2>
+
         <div class="row">
             <div class="field">
-                <label>Базовый % (без титула)</label>
-                <input type="number" id="buildBase" value="50" step="0.01" min="0">
-                <div class="inline-hint">см. "База — Усиление базы — Тип экономики — Скорость строительства"</div>
+                <label>
+                    Базовый % (без титула)
+                    <span class="hint-icon" data-hint="buildBaseHint">?</span>
+                </label>
+                <input type="number" id="buildBase" step="0.01" min="0" placeholder="50">
+                <span class="hint-text" id="buildBaseHint">База — Усиление базы — Тип экономики — Скорость строительства</span>
             </div>
             <div class="field">
-                <label>Титул (в столице)</label>
-                <div class="toggle-wrap">
-                    <select id="buildTitleSelect">
+                <label>
+                    Титул (в столице)
+                    <span class="hint-icon" data-hint="buildTitleHint">?</span>
+                </label>
+                <div style="display:flex; gap:6px; align-items:center;">
+                    <select id="buildTitleSelect" style="flex:1;">
+                        <option value="0">0%</option>
                         <option value="50">50%</option>
                         <option value="60">60%</option>
                     </select>
-					<input type="checkbox" id="buildTitleToggle" checked>
+                    <input type="checkbox" id="buildTitleToggle" style="width:20px; height:20px; accent-color:#4caf50; flex-shrink:0;">
+                </div>
+                <span class="hint-text" id="buildTitleHint">Должность в столице</span>
+            </div>
+        </div>
+
+        <h2 style="margin-top:20px;">🤝 Помощь альянса</h2>
+        <div class="toggle-block" id="buildHelpBlock">
+            <div class="block-header">
+                <span class="block-label" data-toggle="buildHelpToggle">🤝 Помощь альянса</span>
+                <input type="checkbox" class="block-toggle" id="buildHelpToggle">
+            </div>
+            <div class="block-body">
+                <div class="row">
+                    <div class="field" id="buildHelpCountField">
+                        <label>
+                            Кол-во помощи
+                            <span class="hint-icon" data-hint="buildHelpCountHint">?</span>
+                        </label>
+                        <input type="number" id="buildHelpCount" min="0" max="99" step="1" placeholder="10">
+                        <span class="error-message" id="buildHelpCountError">Заполните поле</span>
+                        <span class="hint-text" id="buildHelpCountHint">База — Усиление базы — Тип экономики — Лимит помощи</span>
+                    </div>
+                    <div class="field" id="buildHelpMinField">
+                        <label>
+                            Мин. время помощи (сек)
+                            <span class="hint-icon" data-hint="buildHelpMinHint">?</span>
+                        </label>
+                        <input type="number" id="buildHelpMinSec" min="0" max="9999" step="1" placeholder="60">
+                        <span class="error-message" id="buildHelpMinError">Заполните поле</span>
+                        <span class="hint-text" id="buildHelpMinHint">База — Усиление базы — Тип экономики — Время помощи</span>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <h2 style="margin-top:25px;">🤝 Помощь альянса</h2>
-        <div class="help-row">
-            <div class="field">
-                <label>Кол-во помощи</label>
-                <div class="toggle-wrap">
-                    <input type="number" id="buildHelpCount" value="10" min="0" max="99" step="1" style="flex:1;">
-                    <input type="checkbox" id="buildHelpToggle" checked>
-                </div>
-                <div class="inline-hint">см. "База — Усиление базы — Тип экономики — Лимит помощи"</div>
-            </div>
-            <div class="field">
-                <label>Минимальное время помощи (сек)</label>
-                <input type="number" id="buildHelpMinSec" value="60" min="0" max="9999" step="1">
-                <div class="inline-hint">см. "База — Усиление базы — Тип экономики — Время помощи"</div>
-            </div>
-        </div>
-
-        <div class="total-speed" style="margin-top:15px;">
+        <div class="total-speed">
             <span>Итоговая скорость строительства:</span>
             <span class="value" id="buildTotalDisplay">0%</span>
         </div>
 
-        <!-- Результат строительства (одна карточка) -->
         <div class="results-grid one-col" id="buildResults">
             <div class="result-card">
                 <h3>Строительство</h3>
@@ -367,52 +554,105 @@
                 <div class="finish-date" id="buildFinishDate">—</div>
             </div>
         </div>
+
+        <!-- Исходное время (для стройки) -->
+        <h2>⏱️ Исходное время (без бонусов)</h2>
+        <div class="time-input" id="buildTimeInput">
+            <div class="field"><label>Дни</label><input type="number" id="buildDays" min="0" max="999" placeholder="0"></div>
+            <span class="sep">:</span>
+            <div class="field"><label>Часы</label><input type="number" id="buildHours" min="0" max="23" placeholder="0"></div>
+            <span class="sep">:</span>
+            <div class="field"><label>Минуты</label><input type="number" id="buildMinutes" min="0" max="59" placeholder="0"></div>
+            <span class="sep">:</span>
+            <div class="field"><label>Секунды</label><input type="number" id="buildSeconds" min="0" max="59" placeholder="0"></div>
+        </div>
+        <div class="hint">💡 Вводите подряд — после двух цифр перекидывает на следующее поле</div>
+
+        <!-- Ускорения (для стройки) -->
+        <div class="accordion" id="buildBoostAccordion">
+            <div class="accordion-header" id="buildBoostHeader">
+                <span>⚡ Ускорения (в инвентаре)</span>
+                <span class="arrow" id="buildBoostArrow">▶</span>
+            </div>
+            <div class="accordion-body" id="buildBoostBody">
+                <div class="time-input" style="margin-bottom:4px;">
+                    <div class="field"><label>Дни</label><input type="number" id="buildBoostDays" min="0" max="999" placeholder="0"></div>
+                    <span class="sep sep-sm">:</span>
+                    <div class="field"><label>Часы</label><input type="number" id="buildBoostHours" min="0" max="23" placeholder="0"></div>
+                    <span class="sep sep-sm">:</span>
+                    <div class="field"><label>Минуты</label><input type="number" id="buildBoostMinutes" min="0" max="59" placeholder="0"></div>
+                </div>
+                <div style="font-size:12px; color:#6a7a9a; margin-top:2px;">Суммарное время ускорений из инвентаря</div>
+            </div>
+        </div>
     </div>
 
-    <!-- Вкладка Исследования -->
+    <!-- ===== Вкладка Исследования ===== -->
     <div id="tabResearch" class="tab-content">
         <h2>Скорость исследований</h2>
+
         <div class="row">
             <div class="field">
-                <label>Базовый % (без титула)</label>
-                <input type="number" id="researchBase" value="50" step="0.01" min="0">
-                <div class="inline-hint">см. "База — Усиление базы — Тип экономики — Скорость исследований технологий"</div>
+                <label>
+                    Базовый % (без титула)
+                    <span class="hint-icon" data-hint="researchBaseHint">?</span>
+                </label>
+                <input type="number" id="researchBase" step="0.01" min="0" placeholder="50">
+                <span class="hint-text" id="researchBaseHint">База — Усиление базы — Тип экономики — Скорость исследований технологий</span>
             </div>
             <div class="field">
-                <label>Титул (должность в столице)</label>
-                <div class="toggle-wrap">
-                    <select id="researchTitleSelect">
+                <label>
+                    Титул (в столице)
+                    <span class="hint-icon" data-hint="researchTitleHint">?</span>
+                </label>
+                <div style="display:flex; gap:6px; align-items:center;">
+                    <select id="researchTitleSelect" style="flex:1;">
+                        <option value="0">0%</option>
                         <option value="50">50%</option>
                         <option value="60">60%</option>
                     </select>
-                    <input type="checkbox" id="researchTitleToggle" checked>
+                    <input type="checkbox" id="researchTitleToggle" style="width:20px; height:20px; accent-color:#4caf50; flex-shrink:0;">
+                </div>
+                <span class="hint-text" id="researchTitleHint">Должность в столице</span>
+            </div>
+        </div>
+
+        <h2 style="margin-top:20px;">🤝 Помощь альянса</h2>
+        <div class="toggle-block" id="researchHelpBlock">
+            <div class="block-header">
+                <span class="block-label" data-toggle="researchHelpToggle">🤝 Помощь альянса</span>
+                <input type="checkbox" class="block-toggle" id="researchHelpToggle">
+            </div>
+            <div class="block-body">
+                <div class="row">
+                    <div class="field" id="researchHelpCountField">
+                        <label>
+                            Кол-во помощи
+                            <span class="hint-icon" data-hint="researchHelpCountHint">?</span>
+                        </label>
+                        <input type="number" id="researchHelpCount" min="0" max="99" step="1" placeholder="10">
+                        <span class="error-message" id="researchHelpCountError">Заполните поле</span>
+                        <span class="hint-text" id="researchHelpCountHint">База — Усиление базы — Тип экономики — Лимит помощи</span>
+                    </div>
+                    <div class="field" id="researchHelpMinField">
+                        <label>
+                            Мин. время помощи (сек)
+                            <span class="hint-icon" data-hint="researchHelpMinHint">?</span>
+                        </label>
+                        <input type="number" id="researchHelpMinSec" min="0" max="9999" step="1" placeholder="60">
+                        <span class="error-message" id="researchHelpMinError">Заполните поле</span>
+                        <span class="hint-text" id="researchHelpMinHint">База — Усиление базы — Тип экономики — Время помощи</span>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <h2 style="margin-top:25px;">🤝 Помощь альянса</h2>
-        <div class="help-row">
-            <div class="field">
-                <label>Кол-во помощи</label>
-                <div class="toggle-wrap">
-                    <input type="number" id="researchHelpCount" value="10" min="0" max="99" step="1" style="flex:1;">
-                    <input type="checkbox" id="researchHelpToggle" checked>
-                </div>
-                <div class="inline-hint">см. "База — Усиление базы — Тип экономики — Лимит помощи"</div>
-            </div>
-            <div class="field">
-                <label>Минимальное время помощи (сек)</label>
-                <input type="number" id="researchHelpMinSec" value="60" min="0" max="9999" step="1">
-                <div class="inline-hint">см. "База — Усиление базы — Тип экономики — Время помощи"</div>
-            </div>
-        </div>
-
-        <div class="total-speed" style="margin-top:15px;">
-            <span>Итоговая скорость исследований (с очередями):</span>
+        <div class="total-speed">
+            <span>Итоговая скорость исследований (макс. очереди):</span>
             <span class="value" id="researchTotalDisplay">0%</span>
         </div>
 
-        <h2 style="margin-top:20px;">📦 Бонусы очередей</h2>
+        <h2 style="margin-top:16px;">📦 Бонусы очередей</h2>
         <div class="queue-tabs">
             <button class="queue-tab-btn active" data-queue="queue1">Очередь 1</button>
             <button class="queue-tab-btn" data-queue="queue2">Очередь 2</button>
@@ -421,56 +661,19 @@
         <div id="queue1" class="queue-content active">
             <div class="row">
                 <div class="field">
-                    <label>Бонус здания (%)</label>
-                    <input type="number" id="buildQ1" value="0" step="0.01">
-                <div class="inline-hint">см. "Центр исследований — Повысить уровень — Отдель альфа-исследований — Скорость исследований (%)"</div>
+                    <label>
+                        Бонус здания (%)
+                        <span class="hint-icon" data-hint="buildQ1Hint">?</span>
+                    </label>
+                    <input type="number" id="buildQ1" step="0.01" placeholder="0">
+                    <span class="hint-text" id="buildQ1Hint">Центр исследований — Повысить уровень — Отдел альфа-исследований</span>
                 </div>
             </div>
             <div class="row">
-                <div class="field">
-                    <label>Выживший #1</label>
-                    <select id="survQ1_1">
-                        <option value="0">0%</option>
-                        <option value="3">3%</option>
-                        <option value="6">6%</option>
-                        <option value="12.5">12.5%</option>
-                        <option value="15">15%</option>
-                        <option value="24">24%</option>
-                    </select>
-                </div>
-                <div class="field">
-                    <label>Выживший #2</label>
-                    <select id="survQ1_2">
-                        <option value="0">0%</option>
-                        <option value="3">3%</option>
-                        <option value="6">6%</option>
-                        <option value="12.5">12.5%</option>
-                        <option value="15">15%</option>
-                        <option value="24">24%</option>
-                    </select>
-                </div>
-                <div class="field">
-                    <label>Выживший #3</label>
-                    <select id="survQ1_3">
-                        <option value="0">0%</option>
-                        <option value="3">3%</option>
-                        <option value="6">6%</option>
-                        <option value="12.5">12.5%</option>
-                        <option value="15">15%</option>
-                        <option value="24">24%</option>
-                    </select>
-                </div>
-                <div class="field">
-                    <label>Выживший #4</label>
-                    <select id="survQ1_4">
-                        <option value="0">0%</option>
-                        <option value="3">3%</option>
-                        <option value="6">6%</option>
-                        <option value="12.5">12.5%</option>
-                        <option value="15">15%</option>
-                        <option value="24">24%</option>
-                    </select>
-                </div>
+                <div class="field"><label>Выживший #1</label><select id="survQ1_1"><option value="0">0%</option><option value="3">3%</option><option value="6">6%</option><option value="12.5">12.5%</option><option value="15">15%</option><option value="24">24%</option></select></div>
+                <div class="field"><label>Выживший #2</label><select id="survQ1_2"><option value="0">0%</option><option value="3">3%</option><option value="6">6%</option><option value="12.5">12.5%</option><option value="15">15%</option><option value="24">24%</option></select></div>
+                <div class="field"><label>Выживший #3</label><select id="survQ1_3"><option value="0">0%</option><option value="3">3%</option><option value="6">6%</option><option value="12.5">12.5%</option><option value="15">15%</option><option value="24">24%</option></select></div>
+                <div class="field"><label>Выживший #4</label><select id="survQ1_4"><option value="0">0%</option><option value="3">3%</option><option value="6">6%</option><option value="12.5">12.5%</option><option value="15">15%</option><option value="24">24%</option></select></div>
             </div>
             <div class="queue-summary">
                 <span>Сумма очереди 1:</span>
@@ -481,56 +684,19 @@
         <div id="queue2" class="queue-content">
             <div class="row">
                 <div class="field">
-                    <label>Бонус здания (%)</label>
-                    <input type="number" id="buildQ2" value="0" step="0.01">
-                <div class="inline-hint">см. "Центр исследований — Повысить уровень — Отдель бета-исследований — Скорость исследований (%)"</div>
+                    <label>
+                        Бонус здания (%)
+                        <span class="hint-icon" data-hint="buildQ2Hint">?</span>
+                    </label>
+                    <input type="number" id="buildQ2" step="0.01" placeholder="0">
+                    <span class="hint-text" id="buildQ2Hint">Центр исследований — Повысить уровень — Отдел бета-исследований</span>
                 </div>
             </div>
             <div class="row">
-                <div class="field">
-                    <label>Выживший #1</label>
-                    <select id="survQ2_1">
-                        <option value="0">0%</option>
-                        <option value="3">3%</option>
-                        <option value="6">6%</option>
-                        <option value="12.5">12.5%</option>
-                        <option value="15">15%</option>
-                        <option value="24">24%</option>
-                    </select>
-                </div>
-                <div class="field">
-                    <label>Выживший #2</label>
-                    <select id="survQ2_2">
-                        <option value="0">0%</option>
-                        <option value="3">3%</option>
-                        <option value="6">6%</option>
-                        <option value="12.5">12.5%</option>
-                        <option value="15">15%</option>
-                        <option value="24">24%</option>
-                    </select>
-                </div>
-                <div class="field">
-                    <label>Выживший #3</label>
-                    <select id="survQ2_3">
-                        <option value="0">0%</option>
-                        <option value="3">3%</option>
-                        <option value="6">6%</option>
-                        <option value="12.5">12.5%</option>
-                        <option value="15">15%</option>
-                        <option value="24">24%</option>
-                    </select>
-                </div>
-                <div class="field">
-                    <label>Выживший #4</label>
-                    <select id="survQ2_4">
-                        <option value="0">0%</option>
-                        <option value="3">3%</option>
-                        <option value="6">6%</option>
-                        <option value="12.5">12.5%</option>
-                        <option value="15">15%</option>
-                        <option value="24">24%</option>
-                    </select>
-                </div>
+                <div class="field"><label>Выживший #1</label><select id="survQ2_1"><option value="0">0%</option><option value="3">3%</option><option value="6">6%</option><option value="12.5">12.5%</option><option value="15">15%</option><option value="24">24%</option></select></div>
+                <div class="field"><label>Выживший #2</label><select id="survQ2_2"><option value="0">0%</option><option value="3">3%</option><option value="6">6%</option><option value="12.5">12.5%</option><option value="15">15%</option><option value="24">24%</option></select></div>
+                <div class="field"><label>Выживший #3</label><select id="survQ2_3"><option value="0">0%</option><option value="3">3%</option><option value="6">6%</option><option value="12.5">12.5%</option><option value="15">15%</option><option value="24">24%</option></select></div>
+                <div class="field"><label>Выживший #4</label><select id="survQ2_4"><option value="0">0%</option><option value="3">3%</option><option value="6">6%</option><option value="12.5">12.5%</option><option value="15">15%</option><option value="24">24%</option></select></div>
             </div>
             <div class="queue-summary">
                 <span>Сумма очереди 2:</span>
@@ -538,7 +704,6 @@
             </div>
         </div>
 
-        <!-- Результаты исследований (две карточки) -->
         <div class="results-grid two-cols" id="researchResults">
             <div class="result-card">
                 <h3>Очередь 1</h3>
@@ -553,40 +718,47 @@
                 <div class="finish-date" id="researchFinishDate2">—</div>
             </div>
         </div>
-    </div>
 
-    <!-- Время (общее для обеих вкладок) -->
-    <h2>⏱️ Исходное время (без бонусов)</h2>
-    <div class="time-input">
-        <div class="field">
-            <label>Дни</label>
-            <input type="text" id="days" maxlength="4" value="0">
+        <!-- Исходное время (для исследований) -->
+        <h2>⏱️ Исходное время (без бонусов)</h2>
+        <div class="time-input" id="researchTimeInput">
+            <div class="field"><label>Дни</label><input type="number" id="researchDays" min="0" max="999" placeholder="0"></div>
+            <span class="sep">:</span>
+            <div class="field"><label>Часы</label><input type="number" id="researchHours" min="0" max="23" placeholder="0"></div>
+            <span class="sep">:</span>
+            <div class="field"><label>Минуты</label><input type="number" id="researchMinutes" min="0" max="59" placeholder="0"></div>
+            <span class="sep">:</span>
+            <div class="field"><label>Секунды</label><input type="number" id="researchSeconds" min="0" max="59" placeholder="0"></div>
         </div>
-        <span class="sep">:</span>
-        <div class="field">
-            <label>Часы</label>
-            <input type="text" id="hours" maxlength="2" value="0">
-        </div>
-        <span class="sep">:</span>
-        <div class="field">
-            <label>Минуты</label>
-            <input type="text" id="minutes" maxlength="2" value="0">
-        </div>
-        <span class="sep">:</span>
-        <div class="field">
-            <label>Секунды</label>
-            <input type="text" id="seconds" maxlength="2" value="0">
+        <div class="hint">💡 Вводите подряд — после двух цифр перекидывает на следующее поле</div>
+
+        <!-- Ускорения (для исследований) -->
+        <div class="accordion" id="researchBoostAccordion">
+            <div class="accordion-header" id="researchBoostHeader">
+                <span>⚡ Ускорения (в инвентаре)</span>
+                <span class="arrow" id="researchBoostArrow">▶</span>
+            </div>
+            <div class="accordion-body" id="researchBoostBody">
+                <div class="time-input" style="margin-bottom:4px;">
+                    <div class="field"><label>Дни</label><input type="number" id="researchBoostDays" min="0" max="999" placeholder="0"></div>
+                    <span class="sep sep-sm">:</span>
+                    <div class="field"><label>Часы</label><input type="number" id="researchBoostHours" min="0" max="23" placeholder="0"></div>
+                    <span class="sep sep-sm">:</span>
+                    <div class="field"><label>Минуты</label><input type="number" id="researchBoostMinutes" min="0" max="59" placeholder="0"></div>
+                </div>
+                <div style="font-size:12px; color:#6a7a9a; margin-top:2px;">Суммарное время ускорений из инвентаря</div>
+            </div>
         </div>
     </div>
-    <div class="hint">💡 Вводите подряд — после двух цифр перекидывает на следующее поле</div>
 
     <div class="footer">💾 Все настройки сохраняются в браузере</div>
 </div>
 
 <script>
     (function() {
-        const STORAGE_KEY = 'build_research_calc_v3';
+        const STORAGE_KEY = 'build_research_calc_v10';
 
+        // ---- Сохранение / загрузка ----
         function saveData() {
             const data = {};
             document.querySelectorAll('select, input').forEach(el => {
@@ -596,6 +768,12 @@
             if (activeTab) data.activeTab = activeTab.dataset.tab;
             const activeQueue = document.querySelector('.queue-tab-btn.active');
             if (activeQueue) data.activeQueue = activeQueue.dataset.queue;
+            
+            const buildBoostOpen = document.getElementById('buildBoostBody').classList.contains('open');
+            data.buildBoostOpen = buildBoostOpen ? 'true' : 'false';
+            const researchBoostOpen = document.getElementById('researchBoostBody').classList.contains('open');
+            data.researchBoostOpen = researchBoostOpen ? 'true' : 'false';
+            
             localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
         }
 
@@ -616,53 +794,275 @@
                     document.querySelectorAll('.queue-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.queue === data.activeQueue));
                     document.querySelectorAll('.queue-content').forEach(q => q.classList.toggle('active', q.id === data.activeQueue));
                 }
+                if (data.buildBoostOpen === 'true') {
+                    document.getElementById('buildBoostBody').classList.add('open');
+                    document.getElementById('buildBoostArrow').classList.add('open');
+                }
+                if (data.researchBoostOpen === 'true') {
+                    document.getElementById('researchBoostBody').classList.add('open');
+                    document.getElementById('researchBoostArrow').classList.add('open');
+                }
             } catch (e) {}
         }
 
-        document.addEventListener('change', saveData);
-        document.addEventListener('input', saveData);
+        // ---- Проверка заполнения полей помощи ----
+        function checkHelpFields(prefix) {
+            const countField = document.getElementById(prefix + 'HelpCount');
+            const minField = document.getElementById(prefix + 'HelpMinSec');
+            const toggle = document.getElementById(prefix + 'HelpToggle');
+            const countError = document.getElementById(prefix + 'HelpCountError');
+            const minError = document.getElementById(prefix + 'HelpMinError');
+            const countFieldWrapper = document.getElementById(prefix + 'HelpCountField');
+            const minFieldWrapper = document.getElementById(prefix + 'HelpMinField');
+            
+            const countVal = parseInt(countField.value) || 0;
+            const minVal = parseInt(minField.value) || 0;
+            
+            let hasError = false;
+            
+            // Проверяем первое поле
+            if (countVal === 0 && minVal > 0) {
+                countField.classList.add('error');
+                countError.classList.add('visible');
+                hasError = true;
+            } else {
+                countField.classList.remove('error');
+                countError.classList.remove('visible');
+            }
+            
+            // Проверяем второе поле
+            if (minVal === 0 && countVal > 0) {
+                minField.classList.add('error');
+                minError.classList.add('visible');
+                hasError = true;
+            } else {
+                minField.classList.remove('error');
+                minError.classList.remove('visible');
+            }
+            
+            // Включаем галочку ТОЛЬКО если оба поля заполнены
+            if (countVal > 0 && minVal > 0) {
+                toggle.checked = true;
+                const block = toggle.closest('.toggle-block');
+                if (block) block.classList.remove('disabled');
+            } else if (!hasError) {
+                // Если оба пустые - выключаем галочку
+                toggle.checked = false;
+                const block = toggle.closest('.toggle-block');
+                if (block) block.classList.add('disabled');
+            }
+            // Если есть ошибка - галочка выключена
+            if (hasError) {
+                toggle.checked = false;
+                const block = toggle.closest('.toggle-block');
+                if (block) block.classList.add('disabled');
+            }
+            
+            saveData();
+            calculate();
+        }
 
-        // Переключение вкладок
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
-                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-                this.classList.add('active');
-                document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-                document.getElementById(this.dataset.tab).classList.add('active');
+        // ---- Автоматическое включение галочек ----
+        function setupAutoToggle() {
+    // Для титула (select)
+    const titleSelects = ['buildTitleSelect', 'researchTitleSelect'];
+    titleSelects.forEach(id => {
+        const select = document.getElementById(id);
+        const toggleId = id.replace('Select', 'Toggle');
+        const toggle = document.getElementById(toggleId);
+        if (select && toggle) {
+            select.addEventListener('change', function() {
+                if (this.value !== '0') {
+                    toggle.checked = true;
+                    const block = toggle.closest('.toggle-block');
+                    if (block) block.classList.remove('disabled');
+                } else {
+                    toggle.checked = false;
+                    const block = toggle.closest('.toggle-block');
+                    if (block) block.classList.add('disabled');
+                }
                 saveData();
                 calculate();
             });
-        });
+        }
+    });
 
-        // Переключение очередей
-        document.querySelectorAll('.queue-tab-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
-                document.querySelectorAll('.queue-tab-btn').forEach(b => b.classList.remove('active'));
-                this.classList.add('active');
-                document.querySelectorAll('.queue-content').forEach(q => q.classList.remove('active'));
-                document.getElementById(this.dataset.queue).classList.add('active');
-                saveData();
-                calculate();
+    // Для помощи - проверяем оба поля
+    const helpPairs = [
+        { prefix: 'build', countId: 'buildHelpCount', minId: 'buildHelpMinSec' },
+        { prefix: 'research', countId: 'researchHelpCount', minId: 'researchHelpMinSec' }
+    ];
+    
+    helpPairs.forEach(({ prefix, countId, minId }) => {
+        const countField = document.getElementById(countId);
+        const minField = document.getElementById(minId);
+        
+        if (countField) {
+            countField.addEventListener('input', function() {
+                checkHelpFields(prefix);
             });
-        });
+            countField.addEventListener('blur', function() {
+                checkHelpFields(prefix);
+            });
+        }
+        
+        if (minField) {
+            minField.addEventListener('input', function() {
+                checkHelpFields(prefix);
+            });
+            minField.addEventListener('blur', function() {
+                checkHelpFields(prefix);
+            });
+        }
+    });
+}
 
-        // Автопереключение полей времени
-        ['days', 'hours', 'minutes', 'seconds'].forEach((id, i, arr) => {
-            const input = document.getElementById(id);
-            input.addEventListener('input', function() {
-                this.value = this.value.replace(/\D/g, '');
-                if (this.value.length >= 2 && i < arr.length - 1) {
-                    document.getElementById(arr[i + 1]).focus();
+        // ---- Toggle-блоки ----
+        function setupToggleBlocks() {
+            document.querySelectorAll('.toggle-block').forEach(block => {
+                const checkbox = block.querySelector('.block-toggle');
+                const label = block.querySelector('.block-label');
+                if (!checkbox) return;
+
+                function updateBlock() {
+                    if (checkbox.checked) {
+                        block.classList.remove('disabled');
+                    } else {
+                        block.classList.add('disabled');
+                    }
+                    saveData();
+                    calculate();
+                }
+
+                checkbox.addEventListener('change', updateBlock);
+                if (label) {
+                    label.addEventListener('click', function(e) {
+                        if (e.target.tagName !== 'INPUT') {
+                            checkbox.checked = !checkbox.checked;
+                            updateBlock();
+                        }
+                    });
+                }
+                updateBlock();
+            });
+        }
+
+        // ---- Подсказки ----
+        function setupHints() {
+            document.querySelectorAll('.hint-icon').forEach(icon => {
+                icon.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const hintId = this.dataset.hint;
+                    const textEl = document.getElementById(hintId);
+                    if (textEl) {
+                        document.querySelectorAll('.hint-text.visible').forEach(el => {
+                            if (el.id !== hintId) el.classList.remove('visible');
+                        });
+                        textEl.classList.toggle('visible');
+                    }
+                });
+            });
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.hint-icon') && !e.target.closest('.hint-text')) {
+                    document.querySelectorAll('.hint-text.visible').forEach(el => el.classList.remove('visible'));
                 }
             });
-            input.addEventListener('focus', function() { this.select(); });
-        });
+        }
 
-        function getVal(id) { return parseFloat(document.getElementById(id).value) || 0; }
-        function getIntVal(id) { return parseInt(document.getElementById(id).value) || 0; }
-        function getSelectVal(id) { return parseFloat(document.getElementById(id).value) || 0; }
-        function getTimeVal(id) { return parseInt(document.getElementById(id).value) || 0; }
-        function isChecked(id) { return document.getElementById(id).checked; }
+        // ---- Аккордеоны ----
+        function setupAccordions() {
+            const accordions = [
+                { header: 'buildBoostHeader', body: 'buildBoostBody', arrow: 'buildBoostArrow' },
+                { header: 'researchBoostHeader', body: 'researchBoostBody', arrow: 'researchBoostArrow' }
+            ];
+            
+            accordions.forEach(({ header, body, arrow }) => {
+                const headerEl = document.getElementById(header);
+                const bodyEl = document.getElementById(body);
+                const arrowEl = document.getElementById(arrow);
+                if (!headerEl || !bodyEl) return;
+                
+                headerEl.addEventListener('click', function() {
+                    bodyEl.classList.toggle('open');
+                    arrowEl.classList.toggle('open');
+                    saveData();
+                });
+            });
+        }
+
+        // ---- Обновление состояния аккордеонов ----
+        function updateAccordionState(prefix) {
+            const days = parseInt(document.getElementById(prefix + 'BoostDays').value) || 0;
+            const hours = parseInt(document.getElementById(prefix + 'BoostHours').value) || 0;
+            const minutes = parseInt(document.getElementById(prefix + 'BoostMinutes').value) || 0;
+            const total = days + hours + minutes;
+            
+            const header = document.getElementById(prefix + 'BoostHeader');
+            if (total === 0) {
+                header.classList.add('inactive');
+            } else {
+                header.classList.remove('inactive');
+            }
+        }
+
+        // ---- Автопереключение времени ----
+        function setupTimeInputs() {
+            const timeGroups = {
+                build: ['buildDays', 'buildHours', 'buildMinutes', 'buildSeconds'],
+                research: ['researchDays', 'researchHours', 'researchMinutes', 'researchSeconds'],
+                buildBoost: ['buildBoostDays', 'buildBoostHours', 'buildBoostMinutes'],
+                researchBoost: ['researchBoostDays', 'researchBoostHours', 'researchBoostMinutes']
+            };
+            
+            Object.values(timeGroups).forEach(group => {
+                group.forEach((id, idx) => {
+                    const input = document.getElementById(id);
+                    if (!input) return;
+                    const isDay = id.includes('Days');
+                    const maxVal = isDay ? 999 : (id.includes('Hour') ? 23 : 59);
+                    const isBoost = id.includes('Boost');
+                    
+                    input.addEventListener('input', function() {
+                        let val = this.value.replace(/\D/g, '');
+                        if (isDay) {
+                            if (val.length > 3) val = val.slice(0, 3);
+                        } else {
+                            if (val.length > 2) val = val.slice(0, 2);
+                        }
+                        this.value = val;
+                        
+                        if (!isBoost && group.length === 4) {
+                            const triggerLen = isDay ? 3 : 2;
+                            if (this.value.length >= triggerLen && idx < group.length - 1) {
+                                const next = document.getElementById(group[idx + 1]);
+                                if (next) next.focus();
+                            }
+                        }
+                    });
+                    
+                    input.addEventListener('focus', function() { this.select(); });
+                    
+                    input.addEventListener('blur', function() {
+                        let v = parseInt(this.value) || 0;
+                        if (v > maxVal) v = maxVal;
+                        if (v < 0) v = 0;
+                        this.value = v;
+                        if (isBoost) {
+                            const prefix = id.startsWith('build') ? 'build' : 'research';
+                            updateAccordionState(prefix);
+                        }
+                        saveData();
+                        calculate();
+                    });
+                });
+            });
+        }
+
+        // ---- Геттеры ----
+        function getVal(id) { return parseFloat(document.getElementById(id)?.value) || 0; }
+        function getIntVal(id) { return parseInt(document.getElementById(id)?.value) || 0; }
+        function getSelectVal(id) { return parseFloat(document.getElementById(id)?.value) || 0; }
+        function isChecked(id) { return document.getElementById(id)?.checked || false; }
 
         function secondsToStr(s) {
             if (s < 0) s = 0;
@@ -684,7 +1084,14 @@
             return `${dayName}, ${finish.getDate()}.${pad(finish.getMonth()+1)}.${finish.getFullYear()} ${pad(finish.getHours())}:${pad(finish.getMinutes())}`;
         }
 
+        // ---- Основной расчёт ----
         function calculate() {
+            const buildSec = getIntVal('buildDays') * 86400 + getIntVal('buildHours') * 3600 + getIntVal('buildMinutes') * 60 + getIntVal('buildSeconds');
+            const buildBoostSec = getIntVal('buildBoostDays') * 86400 + getIntVal('buildBoostHours') * 3600 + getIntVal('buildBoostMinutes') * 60;
+            
+            const researchSec = getIntVal('researchDays') * 86400 + getIntVal('researchHours') * 3600 + getIntVal('researchMinutes') * 60 + getIntVal('researchSeconds');
+            const researchBoostSec = getIntVal('researchBoostDays') * 86400 + getIntVal('researchBoostHours') * 3600 + getIntVal('researchBoostMinutes') * 60;
+
             // ---- Строительство ----
             const buildBase = getVal('buildBase');
             const buildTitleVal = isChecked('buildTitleToggle') ? getSelectVal('buildTitleSelect') : 0;
@@ -694,88 +1101,113 @@
             const buildHelpCount = isChecked('buildHelpToggle') ? Math.min(99, Math.max(0, getIntVal('buildHelpCount'))) : 0;
             const buildHelpMinSec = isChecked('buildHelpToggle') ? Math.max(0, getIntVal('buildHelpMinSec')) : 0;
 
-            // ---- Исследования ----
-            const researchBase = getVal('researchBase');
-            const researchTitleVal = isChecked('researchTitleToggle') ? getSelectVal('researchTitleSelect') : 0;
-
-            // Очередь 1
-            const q1 = getVal('buildQ1') + getSelectVal('survQ1_1') + getSelectVal('survQ1_2') + getSelectVal('survQ1_3') + getSelectVal('survQ1_4');
-            document.getElementById('queue1Total').textContent = fmt(q1);
-
-            // Очередь 2
-            const q2 = getVal('buildQ2') + getSelectVal('survQ2_1') + getSelectVal('survQ2_2') + getSelectVal('survQ2_3') + getSelectVal('survQ2_4');
-            document.getElementById('queue2Total').textContent = fmt(q2);
-
-            // Используем отдельно каждую очередь для результатов
-            const researchTotal1 = researchBase + researchTitleVal + q1;
-            const researchTotal2 = researchBase + researchTitleVal + q2;
-            // Для отображения общей скорости используем максимум (как в игре)
-            const researchTotalMax = Math.max(researchTotal1, researchTotal2);
-            document.getElementById('researchTotalDisplay').textContent = fmt(researchTotalMax);
-
-            const researchHelpCount = isChecked('researchHelpToggle') ? Math.min(99, Math.max(0, getIntVal('researchHelpCount'))) : 0;
-            const researchHelpMinSec = isChecked('researchHelpToggle') ? Math.max(0, getIntVal('researchHelpMinSec')) : 0;
-
-            // ---- Исходное время ----
-            const sec = getTimeVal('days') * 86400 + getTimeVal('hours') * 3600 + getTimeVal('minutes') * 60 + getTimeVal('seconds');
-            if (sec <= 0) {
-                // Строительство
-                document.getElementById('buildResultTime').textContent = '⏳';
-                document.getElementById('buildDiscount').textContent = 'Введите время';
-                document.getElementById('buildFinishDate').textContent = '—';
-                // Исследования
-                ['researchResult1', 'researchResult2'].forEach(id => document.getElementById(id).textContent = '⏳');
-                ['researchDiscount1', 'researchDiscount2'].forEach(id => document.getElementById(id).textContent = 'Введите время');
-                ['researchFinishDate1', 'researchFinishDate2'].forEach(id => document.getElementById(id).textContent = '—');
-                return;
-            }
-
-            // ---- Функция расчёта с учётом помощи ----
-            function calcWithHelp(baseSpeed, helpCount, helpMinSec, originalSec) {
+            function calcWithHelp(baseSpeed, helpCount, helpMinSec, originalSec, boost) {
+                if (originalSec <= 0) return { finalTime: 0, discount: 0 };
                 let remaining = originalSec / ((100 + baseSpeed) / 100);
-                // Помощь применяется только если helpCount > 0 и helpMinSec > 0
                 if (helpCount > 0 && helpMinSec > 0) {
                     for (let i = 0; i < helpCount; i++) {
                         const reduction = Math.max(remaining * 0.005, helpMinSec);
                         remaining = Math.max(0, remaining - reduction);
                     }
                 }
-                const finalTime = Math.max(0, remaining);
-                const discount = ((originalSec - finalTime) / originalSec) * 100;
-                return { finalTime, discount };
+                remaining = Math.max(0, remaining - boost);
+                const discount = originalSec > 0 ? ((originalSec - remaining) / originalSec) * 100 : 0;
+                return { finalTime: remaining, discount };
             }
 
-            // ---- Строительство ----
-            const buildResult = calcWithHelp(buildTotal, buildHelpCount, buildHelpMinSec, sec);
-            document.getElementById('buildResultTime').textContent = secondsToStr(buildResult.finalTime);
-            document.getElementById('buildDiscount').textContent = '⬇️ ' + fmt(buildResult.discount);
-            document.getElementById('buildFinishDate').innerHTML = '<strong>Финиш:</strong> ' + formatFinishDate(buildResult.finalTime);
+            if (buildSec > 0) {
+                const buildResult = calcWithHelp(buildTotal, buildHelpCount, buildHelpMinSec, buildSec, buildBoostSec);
+                document.getElementById('buildResultTime').textContent = secondsToStr(buildResult.finalTime);
+                document.getElementById('buildDiscount').textContent = '⬇️ ' + fmt(buildResult.discount);
+                document.getElementById('buildFinishDate').innerHTML = '<strong>Финиш:</strong> ' + formatFinishDate(buildResult.finalTime);
+            } else {
+                document.getElementById('buildResultTime').textContent = '⏳';
+                document.getElementById('buildDiscount').textContent = 'Введите время';
+                document.getElementById('buildFinishDate').textContent = '—';
+            }
 
-            // ---- Исследования (две очереди) ----
-            const res1 = calcWithHelp(researchTotal1, researchHelpCount, researchHelpMinSec, sec);
-            const res2 = calcWithHelp(researchTotal2, researchHelpCount, researchHelpMinSec, sec);
+            // ---- Исследования ----
+            const researchBase = getVal('researchBase');
+            const researchTitleVal = isChecked('researchTitleToggle') ? getSelectVal('researchTitleSelect') : 0;
 
-            document.getElementById('researchResult1').textContent = secondsToStr(res1.finalTime);
-            document.getElementById('researchDiscount1').textContent = '⬇️ ' + fmt(res1.discount);
-            document.getElementById('researchFinishDate1').innerHTML = '<strong>Финиш:</strong> ' + formatFinishDate(res1.finalTime);
+            const q1 = getVal('buildQ1') + getSelectVal('survQ1_1') + getSelectVal('survQ1_2') + getSelectVal('survQ1_3') + getSelectVal('survQ1_4');
+            const q2 = getVal('buildQ2') + getSelectVal('survQ2_1') + getSelectVal('survQ2_2') + getSelectVal('survQ2_3') + getSelectVal('survQ2_4');
+            document.getElementById('queue1Total').textContent = fmt(q1);
+            document.getElementById('queue2Total').textContent = fmt(q2);
 
-            document.getElementById('researchResult2').textContent = secondsToStr(res2.finalTime);
-            document.getElementById('researchDiscount2').textContent = '⬇️ ' + fmt(res2.discount);
-            document.getElementById('researchFinishDate2').innerHTML = '<strong>Финиш:</strong> ' + formatFinishDate(res2.finalTime);
+            const researchTotal1 = researchBase + researchTitleVal + q1;
+            const researchTotal2 = researchBase + researchTitleVal + q2;
+            const researchTotalMax = Math.max(researchTotal1, researchTotal2);
+            document.getElementById('researchTotalDisplay').textContent = fmt(researchTotalMax);
+
+            const researchHelpCount = isChecked('researchHelpToggle') ? Math.min(99, Math.max(0, getIntVal('researchHelpCount'))) : 0;
+            const researchHelpMinSec = isChecked('researchHelpToggle') ? Math.max(0, getIntVal('researchHelpMinSec')) : 0;
+
+            if (researchSec > 0) {
+                const res1 = calcWithHelp(researchTotal1, researchHelpCount, researchHelpMinSec, researchSec, researchBoostSec);
+                const res2 = calcWithHelp(researchTotal2, researchHelpCount, researchHelpMinSec, researchSec, researchBoostSec);
+
+                document.getElementById('researchResult1').textContent = secondsToStr(res1.finalTime);
+                document.getElementById('researchDiscount1').textContent = '⬇️ ' + fmt(res1.discount);
+                document.getElementById('researchFinishDate1').innerHTML = '<strong>Финиш:</strong> ' + formatFinishDate(res1.finalTime);
+
+                document.getElementById('researchResult2').textContent = secondsToStr(res2.finalTime);
+                document.getElementById('researchDiscount2').textContent = '⬇️ ' + fmt(res2.discount);
+                document.getElementById('researchFinishDate2').innerHTML = '<strong>Финиш:</strong> ' + formatFinishDate(res2.finalTime);
+            } else {
+                document.getElementById('researchResult1').textContent = '⏳';
+                document.getElementById('researchDiscount1').textContent = 'Введите время';
+                document.getElementById('researchFinishDate1').textContent = '—';
+                document.getElementById('researchResult2').textContent = '⏳';
+                document.getElementById('researchDiscount2').textContent = 'Введите время';
+                document.getElementById('researchFinishDate2').textContent = '—';
+            }
+
+            updateAccordionState('build');
+            updateAccordionState('research');
         }
 
+        // ---- Инициализация ----
         loadData();
+        setupAutoToggle();
+        setupToggleBlocks();
+        setupHints();
+        setupAccordions();
+        setupTimeInputs();
 
         document.querySelectorAll('select, input').forEach(el => {
-            el.addEventListener('change', calculate);
-            el.addEventListener('input', calculate);
+            el.addEventListener('change', () => { saveData(); calculate(); });
+            el.addEventListener('input', () => { saveData(); calculate(); });
         });
 
-        document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-            cb.addEventListener('change', calculate);
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+                document.getElementById(this.dataset.tab).classList.add('active');
+                saveData();
+                calculate();
+            });
         });
 
-        setTimeout(calculate, 50);
+        document.querySelectorAll('.queue-tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.queue-tab-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                document.querySelectorAll('.queue-content').forEach(q => q.classList.remove('active'));
+                document.getElementById(this.dataset.queue).classList.add('active');
+                saveData();
+                calculate();
+            });
+        });
+
+        // Проверяем поля помощи при загрузке
+        setTimeout(() => {
+            checkHelpFields('build');
+            checkHelpFields('research');
+            calculate();
+        }, 100);
     })();
 </script>
 </body>
