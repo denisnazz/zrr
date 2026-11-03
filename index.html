@@ -49,7 +49,7 @@
         }
         .row {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
             gap: 10px 15px;
             margin-bottom: 8px;
         }
@@ -494,6 +494,23 @@
                 <input type="number" id="buildBase" step="0.01" min="0" placeholder="50">
                 <span class="hint-text" id="buildBaseHint">База — Усиление базы — Тип экономики — Скорость строительства</span>
             </div>
+
+            <div class="field">
+                <label>
+                    Навык класса
+                    <span class="hint-icon" data-hint="buildClassHint">?</span>
+                </label>
+                <div style="display:flex; gap:6px; align-items:center;">
+                    <select id="buildClassSelect" style="flex:1;">
+                        <option value="0">0%</option>
+                        <option value="10">10%</option>
+                        <option value="20">20%</option>
+                    </select>
+                    <input type="checkbox" id="buildClassToggle" style="width:20px; height:20px; accent-color:#4caf50; flex-shrink:0;">
+                </div>
+                <span class="hint-text" id="buildClassHint">Совместное строительство</span>
+            </div>
+
             <div class="field">
                 <label>
                     Титул (в столице)
@@ -508,6 +525,18 @@
                     <input type="checkbox" id="buildTitleToggle" style="width:20px; height:20px; accent-color:#4caf50; flex-shrink:0;">
                 </div>
                 <span class="hint-text" id="buildTitleHint">Должность в столице</span>
+            </div>
+
+            <div class="field">
+                <label>
+                    Бесплатное ускорение (сек)
+                    <span class="hint-icon" data-hint="buildFreeHint">?</span>
+                </label>
+                <div style="display:flex; gap:6px; align-items:center;">
+                    <input type="number" id="buildFreeSec" min="0" step="1" placeholder="0" style="flex:1;">
+                    <input type="checkbox" id="buildFreeToggle" style="width:20px; height:20px; accent-color:#4caf50; flex-shrink:0;">
+                </div>
+                <span class="hint-text" id="buildFreeHint">База - Усиление базы - Тип экономики - Увеличивает время бесплатного ускорения построек</span>
             </div>
         </div>
 
@@ -599,6 +628,23 @@
                 <input type="number" id="researchBase" step="0.01" min="0" placeholder="50">
                 <span class="hint-text" id="researchBaseHint">База — Усиление базы — Тип экономики — Скорость исследований технологий</span>
             </div>
+
+            <div class="field">
+                <label>
+                    Навык класса
+                    <span class="hint-icon" data-hint="researchClassHint">?</span>
+                </label>
+                <div style="display:flex; gap:6px; align-items:center;">
+                    <select id="researchClassSelect" style="flex:1;">
+                        <option value="0">0%</option>
+                        <option value="10">10%</option>
+                        <option value="20">20%</option>
+                    </select>
+                    <input type="checkbox" id="researchClassToggle" style="width:20px; height:20px; accent-color:#4caf50; flex-shrink:0;">
+                </div>
+                <span class="hint-text" id="researchClassHint">Совместное исследование</span>
+            </div>
+
             <div class="field">
                 <label>
                     Титул (в столице)
@@ -613,6 +659,18 @@
                     <input type="checkbox" id="researchTitleToggle" style="width:20px; height:20px; accent-color:#4caf50; flex-shrink:0;">
                 </div>
                 <span class="hint-text" id="researchTitleHint">Должность в столице</span>
+            </div>
+
+            <div class="field">
+                <label>
+                    Бесплатное ускорение (сек)
+                    <span class="hint-icon" data-hint="researchFreeHint">?</span>
+                </label>
+                <div style="display:flex; gap:6px; align-items:center;">
+                    <input type="number" id="researchFreeSec" min="0" step="1" placeholder="0" style="flex:1;">
+                    <input type="checkbox" id="researchFreeToggle" style="width:20px; height:20px; accent-color:#4caf50; flex-shrink:0;">
+                </div>
+                <span class="hint-text" id="researchFreeHint">База - Усиление базы - Тип экономики - Бесплатное ускорение исследований технологий</span>
             </div>
         </div>
 
@@ -754,13 +812,15 @@
 
 <script>
     (function() {
-        const STORAGE_KEY = 'build_research_calc_v10';
+        const STORAGE_KEY = 'build_research_calc_v11';
 
         // ---- Сохранение / загрузка ----
         function saveData() {
             const data = {};
             document.querySelectorAll('select, input').forEach(el => {
-                if (el.id) data[el.id] = el.value;
+                if (el.id) {
+                    data[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+                }
             });
             const activeTab = document.querySelector('.tab-btn.active');
             if (activeTab) data.activeTab = activeTab.dataset.tab;
@@ -776,13 +836,19 @@
         }
 
         function loadData() {
-            const raw = localStorage.getItem(STORAGE_KEY);
+            const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('build_research_calc_v10');
             if (!raw) return;
             try {
                 const data = JSON.parse(raw);
                 for (const [id, value] of Object.entries(data)) {
                     const el = document.getElementById(id);
-                    if (el) el.value = value;
+                    if (el) {
+                        if (el.type === 'checkbox') {
+                            el.checked = Boolean(value);
+                        } else {
+                            el.value = value;
+                        }
+                    }
                 }
                 if (data.activeTab) {
                     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === data.activeTab));
@@ -810,15 +876,12 @@
             const toggle = document.getElementById(prefix + 'HelpToggle');
             const countError = document.getElementById(prefix + 'HelpCountError');
             const minError = document.getElementById(prefix + 'HelpMinError');
-            const countFieldWrapper = document.getElementById(prefix + 'HelpCountField');
-            const minFieldWrapper = document.getElementById(prefix + 'HelpMinField');
             
             const countVal = parseInt(countField.value) || 0;
             const minVal = parseInt(minField.value) || 0;
             
             let hasError = false;
             
-            // Проверяем первое поле
             if (countVal === 0 && minVal > 0) {
                 countField.classList.add('error');
                 countError.classList.add('visible');
@@ -828,7 +891,6 @@
                 countError.classList.remove('visible');
             }
             
-            // Проверяем второе поле
             if (minVal === 0 && countVal > 0) {
                 minField.classList.add('error');
                 minError.classList.add('visible');
@@ -838,18 +900,15 @@
                 minError.classList.remove('visible');
             }
             
-            // Включаем галочку ТОЛЬКО если оба поля заполнены
             if (countVal > 0 && minVal > 0) {
                 toggle.checked = true;
                 const block = toggle.closest('.toggle-block');
                 if (block) block.classList.remove('disabled');
             } else if (!hasError) {
-                // Если оба пустые - выключаем галочку
                 toggle.checked = false;
                 const block = toggle.closest('.toggle-block');
                 if (block) block.classList.add('disabled');
             }
-            // Если есть ошибка - галочка выключена
             if (hasError) {
                 toggle.checked = false;
                 const block = toggle.closest('.toggle-block');
@@ -862,58 +921,61 @@
 
         // ---- Автоматическое включение галочек ----
         function setupAutoToggle() {
-    // Для титула (select)
-    const titleSelects = ['buildTitleSelect', 'researchTitleSelect'];
-    titleSelects.forEach(id => {
-        const select = document.getElementById(id);
-        const toggleId = id.replace('Select', 'Toggle');
-        const toggle = document.getElementById(toggleId);
-        if (select && toggle) {
-            select.addEventListener('change', function() {
-                if (this.value !== '0') {
-                    toggle.checked = true;
-                    const block = toggle.closest('.toggle-block');
-                    if (block) block.classList.remove('disabled');
-                } else {
-                    toggle.checked = false;
-                    const block = toggle.closest('.toggle-block');
-                    if (block) block.classList.add('disabled');
+            // Для титула и навыка класса (select)
+            const autoSelects = ['buildTitleSelect', 'researchTitleSelect', 'buildClassSelect', 'researchClassSelect'];
+            autoSelects.forEach(id => {
+                const select = document.getElementById(id);
+                const toggleId = id.replace('Select', 'Toggle');
+                const toggle = document.getElementById(toggleId);
+                if (select && toggle) {
+                    select.addEventListener('change', function() {
+                        if (this.value !== '0') {
+                            toggle.checked = true;
+                        } else {
+                            toggle.checked = false;
+                        }
+                        saveData();
+                        calculate();
+                    });
                 }
-                saveData();
-                calculate();
             });
-        }
-    });
 
-    // Для помощи - проверяем оба поля
-    const helpPairs = [
-        { prefix: 'build', countId: 'buildHelpCount', minId: 'buildHelpMinSec' },
-        { prefix: 'research', countId: 'researchHelpCount', minId: 'researchHelpMinSec' }
-    ];
-    
-    helpPairs.forEach(({ prefix, countId, minId }) => {
-        const countField = document.getElementById(countId);
-        const minField = document.getElementById(minId);
-        
-        if (countField) {
-            countField.addEventListener('input', function() {
-                checkHelpFields(prefix);
+            // Для бесплатного ускорения (input number)
+            const freeInputs = ['buildFreeSec', 'researchFreeSec'];
+            freeInputs.forEach(id => {
+                const input = document.getElementById(id);
+                const toggleId = id.replace('Sec', 'Toggle');
+                const toggle = document.getElementById(toggleId);
+                if (input && toggle) {
+                    input.addEventListener('input', function() {
+                        const val = parseInt(this.value) || 0;
+                        toggle.checked = val > 0;
+                        saveData();
+                        calculate();
+                    });
+                }
             });
-            countField.addEventListener('blur', function() {
-                checkHelpFields(prefix);
+
+            // Для помощи - проверяем оба поля
+            const helpPairs = [
+                { prefix: 'build', countId: 'buildHelpCount', minId: 'buildHelpMinSec' },
+                { prefix: 'research', countId: 'researchHelpCount', minId: 'researchHelpMinSec' }
+            ];
+            
+            helpPairs.forEach(({ prefix, countId, minId }) => {
+                const countField = document.getElementById(countId);
+                const minField = document.getElementById(minId);
+                
+                if (countField) {
+                    countField.addEventListener('input', () => checkHelpFields(prefix));
+                    countField.addEventListener('blur', () => checkHelpFields(prefix));
+                }
+                if (minField) {
+                    minField.addEventListener('input', () => checkHelpFields(prefix));
+                    minField.addEventListener('blur', () => checkHelpFields(prefix));
+                }
             });
         }
-        
-        if (minField) {
-            minField.addEventListener('input', function() {
-                checkHelpFields(prefix);
-            });
-            minField.addEventListener('blur', function() {
-                checkHelpFields(prefix);
-            });
-        }
-    });
-}
 
         // ---- Toggle-блоки ----
         function setupToggleBlocks() {
@@ -1090,31 +1152,47 @@
             const researchSec = getIntVal('researchDays') * 86400 + getIntVal('researchHours') * 3600 + getIntVal('researchMinutes') * 60 + getIntVal('researchSeconds');
             const researchBoostSec = getIntVal('researchBoostDays') * 86400 + getIntVal('researchBoostHours') * 3600 + getIntVal('researchBoostMinutes') * 60;
 
-            // ---- Строительство ----
-            const buildBase = getVal('buildBase');
-            const buildTitleVal = isChecked('buildTitleToggle') ? getSelectVal('buildTitleSelect') : 0;
-            const buildTotal = buildBase + buildTitleVal;
-            document.getElementById('buildTotalDisplay').textContent = fmt(buildTotal);
-
-            const buildHelpCount = isChecked('buildHelpToggle') ? Math.min(99, Math.max(0, getIntVal('buildHelpCount'))) : 0;
-            const buildHelpMinSec = isChecked('buildHelpToggle') ? Math.max(0, getIntVal('buildHelpMinSec')) : 0;
-
-            function calcWithHelp(baseSpeed, helpCount, helpMinSec, originalSec, boost) {
+            // Функция расчёта с учётом бесплатного ускорения, затем помощи альянса, затем инвентарных ускорений
+            function calcWithHelp(baseSpeed, freeSec, helpCount, helpMinSec, originalSec, boost) {
                 if (originalSec <= 0) return { finalTime: 0, discount: 0 };
+                
+                // 1. Время с учетом скорости
                 let remaining = originalSec / ((100 + baseSpeed) / 100);
-                if (helpCount > 0 && helpMinSec > 0) {
+                
+                // 2. Отнимается бесплатное ускорение сразу после запуска
+                if (freeSec > 0) {
+                    remaining = Math.max(0, remaining - freeSec);
+                }
+                
+                // 3. Применяется лимит помощи к оставшемуся времени
+                if (helpCount > 0 && helpMinSec > 0 && remaining > 0) {
                     for (let i = 0; i < helpCount; i++) {
                         const reduction = Math.max(remaining * 0.005, helpMinSec);
                         remaining = Math.max(0, remaining - reduction);
                     }
                 }
+                
+                // 4. Вычитаются ускорения из инвентаря
                 remaining = Math.max(0, remaining - boost);
+                
                 const discount = originalSec > 0 ? ((originalSec - remaining) / originalSec) * 100 : 0;
                 return { finalTime: remaining, discount };
             }
 
+            // ---- Строительство ----
+            const buildBase = getVal('buildBase');
+            const buildClassVal = isChecked('buildClassToggle') ? getSelectVal('buildClassSelect') : 0;
+            const buildTitleVal = isChecked('buildTitleToggle') ? getSelectVal('buildTitleSelect') : 0;
+            const buildFreeSec = isChecked('buildFreeToggle') ? Math.max(0, getIntVal('buildFreeSec')) : 0;
+
+            const buildTotal = buildBase + buildClassVal + buildTitleVal;
+            document.getElementById('buildTotalDisplay').textContent = fmt(buildTotal);
+
+            const buildHelpCount = isChecked('buildHelpToggle') ? Math.min(99, Math.max(0, getIntVal('buildHelpCount'))) : 0;
+            const buildHelpMinSec = isChecked('buildHelpToggle') ? Math.max(0, getIntVal('buildHelpMinSec')) : 0;
+
             if (buildSec > 0) {
-                const buildResult = calcWithHelp(buildTotal, buildHelpCount, buildHelpMinSec, buildSec, buildBoostSec);
+                const buildResult = calcWithHelp(buildTotal, buildFreeSec, buildHelpCount, buildHelpMinSec, buildSec, buildBoostSec);
                 document.getElementById('buildResultTime').textContent = secondsToStr(buildResult.finalTime);
                 document.getElementById('buildDiscount').textContent = '⬇️ ' + fmt(buildResult.discount);
                 document.getElementById('buildFinishDate').innerHTML = '<strong>Финиш:</strong> ' + formatFinishDate(buildResult.finalTime);
@@ -1126,15 +1204,17 @@
 
             // ---- Исследования ----
             const researchBase = getVal('researchBase');
+            const researchClassVal = isChecked('researchClassToggle') ? getSelectVal('researchClassSelect') : 0;
             const researchTitleVal = isChecked('researchTitleToggle') ? getSelectVal('researchTitleSelect') : 0;
+            const researchFreeSec = isChecked('researchFreeToggle') ? Math.max(0, getIntVal('researchFreeSec')) : 0;
 
             const q1 = getVal('buildQ1') + getSelectVal('survQ1_1') + getSelectVal('survQ1_2') + getSelectVal('survQ1_3') + getSelectVal('survQ1_4');
             const q2 = getVal('buildQ2') + getSelectVal('survQ2_1') + getSelectVal('survQ2_2') + getSelectVal('survQ2_3') + getSelectVal('survQ2_4');
             document.getElementById('queue1Total').textContent = fmt(q1);
             document.getElementById('queue2Total').textContent = fmt(q2);
 
-            const researchTotal1 = researchBase + researchTitleVal + q1;
-            const researchTotal2 = researchBase + researchTitleVal + q2;
+            const researchTotal1 = researchBase + researchClassVal + researchTitleVal + q1;
+            const researchTotal2 = researchBase + researchClassVal + researchTitleVal + q2;
             const researchTotalMax = Math.max(researchTotal1, researchTotal2);
             document.getElementById('researchTotalDisplay').textContent = fmt(researchTotalMax);
 
@@ -1142,8 +1222,8 @@
             const researchHelpMinSec = isChecked('researchHelpToggle') ? Math.max(0, getIntVal('researchHelpMinSec')) : 0;
 
             if (researchSec > 0) {
-                const res1 = calcWithHelp(researchTotal1, researchHelpCount, researchHelpMinSec, researchSec, researchBoostSec);
-                const res2 = calcWithHelp(researchTotal2, researchHelpCount, researchHelpMinSec, researchSec, researchBoostSec);
+                const res1 = calcWithHelp(researchTotal1, researchFreeSec, researchHelpCount, researchHelpMinSec, researchSec, researchBoostSec);
+                const res2 = calcWithHelp(researchTotal2, researchFreeSec, researchHelpCount, researchHelpMinSec, researchSec, researchBoostSec);
 
                 document.getElementById('researchResult1').textContent = secondsToStr(res1.finalTime);
                 document.getElementById('researchDiscount1').textContent = '⬇️ ' + fmt(res1.discount);
